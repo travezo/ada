@@ -1,0 +1,69 @@
+
+#include<iostream>
+#include<vector>
+#include<climits>
+using namespace std;
+
+// 0/1-KNAPSACK
+int knapsack(int i, int C, vector<int>& wt, vector<int>& val, vector<vector<int>>& dp){
+    if(i == wt.size() || C == 0) return 0;
+    if(dp[i][C] != -1) return dp[i][C];
+    int skip = knapsack(i+1,C,wt,val,dp);
+    if(wt[i] > C) return dp[i][C] = skip;
+    int pick = val[i] + knapsack(i+1,C-wt[i],wt,val,dp);
+    return dp[i][C] = max(skip,pick);
+}
+
+int TSP(int curr, int count, int C, vector<vector<int>>& dis, vector<int>& vst, vector<vector<int>>& dp){
+    if(count == C) return dis[curr][0];
+    if(dp[curr][count] != -1) return dp[curr][count];
+    
+    int ans = INT_MAX;
+    for(int i=0;i<C;i++){
+       if(vst[i] == 1) continue;
+       vst[i] = 1;
+       int cost = dis[curr][i] + TSP(i,count+1,C,dis,vst,dp);
+       ans = min(ans,cost);
+       vst[i] = 0;
+    }
+     return dp[curr][count] = ans;
+}
+
+
+// LCS
+int lcs(int i, int j, string &s1, string &s2, vector<vector<int>>& dp){
+    if(i == -1 || j == -1) return 0;
+    if(dp[i][j] != -1) return dp[i][j];
+
+    if(s1[i] == s2[j]) return dp[i][j] = 1 + lcs(i-1,j-1,s1,s2,dp);
+    else return dp[i][j] = max(lcs(i-1,j,s1,s2,dp), lcs(i,j-1,s1,s2,dp));
+}
+
+// MCM
+int mcm(int i, int j, vector<int>& v, vector<vector<int>>& dp){
+    int n = v.size();
+    if(i>=j) return 0;
+    if(dp[i][j] != -1) return dp[i][j];
+    
+    int ans = INT_MAX;
+    for(int k=i;k<j;k++){
+        int cost = v[i]*v[k+1]*v[j+1];
+        int minCost = mcm(i,k,v,dp) + mcm(k+1,j,v,dp) + cost;
+        ans = min(ans,minCost);
+    }
+     return dp[i][j] = ans;
+}
+int main(){
+    vector<int>wt = {7,8,4,9,5};
+    vector<int>val = {4,8,3,3,8};
+    int n = wt.size();
+    int C = 4;
+    vector<vector<int>>dp(n,vector<int>(C+1,-1));
+    cout<<knapsack(0,C,wt,val,dp);
+    return 0;
+}
+
+
+
+
+

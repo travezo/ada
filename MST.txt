@@ -1,0 +1,84 @@
+#include<iostream>
+#include<vector>
+#include<algorithm>
+#include<queue>
+using namespace std;
+
+// KRUSHKAL
+int find(int x, vector<int>& parent){
+    if(parent[x] == x) return x;
+    return parent[x] = find(parent[x],parent);
+}
+
+bool Union(int a, int b, vector<int>& Size, vector<int>& parent){
+    a = find(a,parent);
+    b = find(b,parent);
+
+    if(a == b) return true;
+
+    if(Size[a] >= Size[b]){
+        parent[b] = a;
+        Size[a] += Size[b];
+    }
+    else{
+        parent[a] = b;
+        Size[b] += Size[a];
+    }
+    return false;
+}
+bool cmp(vector<int>& a, vector<int>& b){
+    return a[2] < b[2];
+}
+vector<vector<int>> Krushkal(int V, vector<vector<int>>& edges){
+    vector<int>parent(V);
+    vector<int>Size(V);
+    for(int i=0;i<V;i++){
+        parent[i] = i;
+        Size[i] = 1;
+    }
+    vector<vector<int>>MST;
+    sort(edges.begin(),edges.end(),cmp);
+    
+    for(int i=0;i<edges.size();i++){
+        int u = edges[i][0], v = edges[i][1], w = edges[i][2];
+        if(Union(u,v,Size,parent) == false){
+            MST.push_back(edges[i]);
+        }
+    }
+    return MST;
+}
+
+// PRIMS
+typedef pair< pair<int,int>, int> ppi;
+class CMP{
+    public:
+        bool operator()(ppi &a, ppi &b){
+            return a.second > b.second;
+        }
+};
+vector<vector<int>> Prims(int V, int src, vector<vector<pair<int,int>> >& adj){
+    priority_queue<ppi, vector<ppi>, CMP>pq;
+    vector<int>vst(V,0);
+    vector<vector<int>>MST;
+    pq.push({{src,-1},0});
+    while(pq.size() > 0){
+        auto p = pq.top();
+        pq.pop();
+        int x = p.first.first;
+        int par = p.first.second;
+        
+        if(vst[x] == 1) continue;
+        vst[x] = 1;
+        MST.push_back({x,par,p.second});
+        
+        for(auto t : adj[x]){
+            int nbg = t.first;
+            if(vst[nbg] == 1) continue;
+            pq.push({{nbg,x},t.second});
+        }
+    }
+     return MST;
+}
+int main(){
+    return 0;
+}
